@@ -22,7 +22,64 @@ const restaurantList = document.querySelector("#restaurantList");
 const searchInput = document.querySelector("#searchInput");
 const resultCount = document.querySelector("#resultCount");
 const emptyMessage = document.querySelector("#emptyMessage");
+const deliveryAddress = document.querySelector("#deliveryAddress");
+const initialAddress = deliveryAddress.textContent;
 let selectedCategory = "전체";
+const homeApp = document.querySelector("#home-app");
+const homeSession = document.querySelector("#home-session");
+
+async function loadHomeSession() {
+  homeApp.hidden = true;
+  homeSession.hidden = false;
+  try {
+    const session = await getAuthSession();
+    if (!session) {
+      location.replace("login.html");
+      return;
+    }
+    myPageStorage.userId = session.user.id;
+  } catch {
+    myPageStorage.userId = null;
+    document.querySelector("#home-session-status").textContent = "로그인 상태를 확인하지 못했어요.";
+    document.querySelector("#home-session-login").hidden = false;
+    return;
+  }
+  renderDeliveryAddress();
+  renderRestaurants();
+  homeSession.hidden = true;
+  homeApp.hidden = false;
+}
+
+function renderDeliveryAddress() {
+  const state = myPageStorage.read();
+  const address = state.addresses.find((entry) => entry.id === state.defaultAddress);
+  deliveryAddress.textContent = address?.address || initialAddress;
+}
+
+function favoriteButton(restaurant, isFavorite) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "favorite-button";
+  button.setAttribute("aria-label", `${restaurant.name} 찜`);
+  function showFavorite(saved) {
+    button.setAttribute("aria-pressed", String(saved));
+    button.textContent = saved ? "♥" : "♡";
+  }
+  showFavorite(isFavorite);
+  button.addEventListener("click", () => {
+    const state = myPageStorage.read();
+    const index = state.favorites.findIndex((entry) => entry.id === restaurant.id);
+    if (index >= 0) {
+      state.favorites.splice(index, 1);
+    } else {
+      const { id, name, category } = restaurant;
+      state.favorites.push({ id, name, category });
+    }
+    if (myPageStorage.write(state)) showFavorite(index < 0);
+    else alert("찜 목록을 브라우저에 저장할 수 없어요.");
+  });
+  return button;
+}
 
 // 3. 카테고리 버튼 생성
 function renderCategories() {
@@ -55,7 +112,10 @@ function renderRestaurants() {
   resultCount.textContent = `${filtered.length}곳`;
   emptyMessage.hidden = filtered.length > 0;
 
+  const { favorites } = myPageStorage.read();
   filtered.forEach((restaurant) => {
+    const row = document.createElement("div");
+    row.className = "restaurant-row";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "restaurant-card";
@@ -68,7 +128,8 @@ function renderRestaurants() {
         <span class="restaurant-meta">배달비 ${restaurant.fee}</span>
       </span>`;
     button.addEventListener("click", () => openRestaurant(restaurant.id));
-    restaurantList.appendChild(button);
+    row.append(button, favoriteButton(restaurant, favorites.some((entry) => entry.id === restaurant.id)));
+    restaurantList.appendChild(row);
   });
 }
 
@@ -78,15 +139,16 @@ function openRestaurant(id) {
   // window.location.href = `restaurant.html?id=${id}`;
 }
 
-// 6. 하단 메뉴 (아직 없는 페이지는 안내만 표시)
+// 6. 상단 장바구니와 홈 버튼
 document.querySelectorAll("[data-page]").forEach((button) => {
   button.addEventListener("click", () => {
     const page = button.dataset.page;
     if (page === "홈") {
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (page === "검색") {
-      searchInput.focus();
-      searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (myPageStorage.read().reorderItems.length) {
+      window.location.href = "myPage/index.html#reorder";
     } else {
       alert(`${page} 화면은 준비 중이에요!`);
     }
@@ -96,6 +158,8 @@ document.querySelectorAll("[data-page]").forEach((button) => {
 // 7. 입력할 때마다 실시간 검색
 searchInput.addEventListener("input", renderRestaurants);
 
-// 처음 화면 실행
 renderCategories();
-renderRestaurants();
+loadHomeSession();
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) loadHomeSession();
+});
