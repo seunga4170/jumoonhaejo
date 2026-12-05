@@ -1,0 +1,265 @@
+/* 마이페이지 전용 스타일 (메인 style.css의 색상 변수 및 .app 레이아웃 공유) */
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 20px 0;
+  padding: 18px;
+  background: #F6F8F5;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.profile-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--light-green);
+  border-radius: 18px;
+  font-size: 28px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  margin-bottom: 4px;
+  background: var(--light-green);
+  color: var(--dark-green);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.profile-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 저금 현황 & 칼로리 요약 카드 */
+.summary-banner {
+  margin: 16px 20px 0;
+  padding: 20px;
+  background: var(--light-green);
+  border-radius: 20px;
+}
+
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.summary-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--dark-green);
+  font-weight: 700;
+}
+
+.summary-amount {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.kcal-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 10px;
+  background: #FFFFFF;
+  color: var(--dark-green);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.piggy-emoji {
+  font-size: 46px;
+}
+
+/* 목표 달성률 게이지 바 */
+.progress-wrap {
+  margin-top: 16px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--dark-green);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: #D4ECD6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* 내 정보 & 목표 입력 카드 */
+.info-box {
+  padding: 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 5px 16px rgba(33, 64, 39, .04);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.form-group input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #F6F8F5;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--green);
+  background: #FFFFFF;
+}
+
+.save-btn {
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--green);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.save-btn:hover {
+  background: var(--dark-green);
+}
+
+/* 주문(참기) 내역 카드 */
+.history-list {
+  display: grid;
+  gap: 10px;
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.history-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-emoji {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #F5F8F4;
+  border-radius: 13px;
+  font-size: 22px;
+}
+
+.history-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.history-date {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.history-right {
+  text-align: right;
+}
+
+.history-price {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--dark-green);
+}
+
+.history-kcal {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.reset-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: underline;
+}
+
+@media (max-width: 350px) {
+  .profile-card, .summary-banner {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
