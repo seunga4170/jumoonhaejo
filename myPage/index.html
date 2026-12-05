@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마이페이지 | 주문해조</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="../auth-client.js" defer></script>
+  <script src="storage.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app" id="session-gate">
+    <div class="header">
+      <p id="session-status" role="status">로그인 상태를 확인하고 있어요.</p>
+      <a id="session-login" href="../login.html" hidden>로그인으로 이동</a>
+    </div>
+  </div>
+  <div class="app my-page" hidden>
+    <header class="header my-header">
+      <a id="page-back" class="page-back" href="#overview" aria-label="뒤로 가기" hidden><span aria-hidden="true"></span></a>
+      <h1 id="page-title" tabindex="-1">마이페이지</h1>
+    </header>
+    <main class="my-content">
+      <div id="overview" class="overview" data-title="마이페이지">
+        <section class="profile-card" aria-label="프로필">
+          <span class="avatar" aria-hidden="true">🌱</span>
+          <div>
+            <h2 id="profile-name">주문해조 회원</h2>
+            <a class="text-button" href="#profile">내 정보</a>
+            <button class="text-button" type="button" id="profile-signout">로그아웃</button>
+          </div>
+        </section>
+
+        <section class="summary-card" aria-labelledby="today-title">
+          <h2 id="today-title">오늘의 칼로리</h2>
+          <p id="today-calories" class="summary-value">0 kcal</p>
+          <p id="today-target" class="muted">내 목표에서 신체 정보를 등록해 보세요.</p>
+          <progress id="calorie-progress" aria-label="오늘 섭취량" hidden></progress>
+          <a class="text-button" href="#food">식단 기록 보기</a>
+        </section>
+
+        <nav class="my-menu" aria-label="마이페이지 메뉴">
+          <ul>
+            <li><a href="#orders"><span class="menu-icon" aria-hidden="true">📋</span>주문내역</a></li>
+            <li><a href="#goals"><span class="menu-icon" aria-hidden="true">🎯</span>내 목표 설정</a></li>
+            <li><a href="#food"><span class="menu-icon" aria-hidden="true">🥗</span>칼로리 · 식단 기록</a></li>
+            <li><a href="#savings"><span class="menu-icon" aria-hidden="true">🐷</span>저금현황</a></li>
+            <li><a href="#addresses"><span class="menu-icon" aria-hidden="true">📍</span>주소관리</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <section class="my-section" id="profile" data-title="내 정보" hidden>
+        <div class="section-body">
+          <p id="profile-setup-message" class="muted" hidden>계정에 등록할 기본 정보를 입력해 주세요.</p>
+          <form id="profile-form" class="field-grid">
+            <label class="form-wide">닉네임 <input name="nickname" maxlength="24" autocomplete="nickname" required></label>
+            <label>키 (cm) <input name="height" type="number" min="100" max="250" step="0.1" inputmode="decimal" required></label>
+            <label>체중 (kg) <input name="weight" type="number" min="30" max="350" step="0.1" inputmode="decimal" required></label>
+            <label class="form-wide">성별 <select name="sex" required><option value="">선택해 주세요</option><option value="female">여성</option><option value="male">남성</option></select></label>
+            <button class="primary-button form-wide" type="submit">내 정보 저장</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="my-section" id="orders" data-title="주문내역" hidden>
+        <div class="section-body">
+          <p class="muted">기능을 체험할 수 있는 예시 주문이에요.</p>
+          <ul id="order-list" class="entry-list"></ul>
+        </div>
+      </section>
+
+      <section class="my-section" id="goals" data-title="내 목표 설정" hidden>
+        <div class="section-body">
+          <form id="goal-form" class="field-grid">
+            <label>키 (cm)<input name="height" type="number" min="100" max="250" step="0.1" required></label>
+            <label>현재 체중 (kg)<input name="weight" type="number" min="30" max="350" step="0.1" required></label>
+            <label>목표 체중 (kg)<input name="target" type="number" min="30" max="350" step="0.1" required></label>
+            <label>만 나이<input name="age" type="number" min="19" max="78" required></label>
+            <label>계산 기준<select name="sex" required><option value="">선택</option><option value="female">여성</option><option value="male">남성</option></select></label>
+            <label>평소 활동량<select name="activity" required><option value="1.2">대부분 앉아서 생활</option><option value="1.375">가벼운 활동</option><option value="1.55">보통 활동</option><option value="1.725">높은 활동</option><option value="1.9">매우 높은 활동</option></select></label>
+            <button class="primary-button form-wide">목표와 오늘 체중 저장</button>
+          </form>
+          <p id="weight-summary"></p>
+          <h2>체중 변화 기록</h2>
+          <ul class="entry-list" id="weight-list"></ul>
+        </div>
+      </section>
+
+      <section class="my-section" id="food" data-title="칼로리 · 식단 기록" hidden>
+        <div class="section-body">
+          <label>기록 날짜 <input id="food-date" type="date" required></label>
+          <p id="food-total"></p>
+          <ul class="entry-list" id="food-list"></ul>
+          <form id="food-form" class="field-grid">
+            <label>음식 이름 <input name="name" maxlength="60" required></label>
+            <label>칼로리 (kcal)<input name="calories" type="number" min="0" max="10000" required></label>
+            <button class="primary-button form-wide">식단에 추가</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="my-section" id="savings" data-title="저금현황" hidden>
+        <div class="section-body">
+          <p id="savings-total"></p>
+          <progress id="savings-progress" aria-label="저금 목표 달성률" hidden></progress>
+          <form id="savings-goal" class="inline-form">
+            <label>저금 목표 (원)<input name="amount" type="number" min="1" max="1000000000" required></label>
+            <button class="primary-button">목표 저장</button>
+          </form>
+          <form id="savings-add" class="inline-form">
+            <label>저금한 금액 (원)<input name="amount" type="number" min="1" max="1000000000" required></label>
+            <button class="primary-button">저금 기록</button>
+          </form>
+          <ul class="entry-list" id="savings-list"></ul>
+        </div>
+      </section>
+
+      <section class="my-section" id="addresses" data-title="주소관리" hidden>
+        <div class="section-body">
+          <ul class="entry-list" id="address-list"></ul>
+          <button class="address-add-button" id="address-add" type="button" aria-label="주소 추가"><span aria-hidden="true">+</span></button>
+        </div>
+      </section>
+
+      <section class="my-section" id="addressform" data-title="주소 추가" hidden>
+        <div class="section-body">
+          <form id="address-form">
+            <label>주소 별명 <input name="label" maxlength="20" required placeholder="집, 회사 등"></label>
+            <div class="address-fields">
+              <label>배달 주소 <input name="address" maxlength="150" readonly placeholder="주소 검색에서 선택"></label>
+              <button class="secondary-button" id="address-search" type="button" aria-haspopup="dialog">주소 검색</button>
+            </div>
+            <p class="muted" id="local-address-hint" hidden>파일로 직접 열면 검색 결과를 받을 수 없어요. 여기서는 주소를 직접 입력할 수 있고, 주소 검색은 웹 링크나 Live Server에서 사용할 수 있어요.</p>
+            <label>상세주소 <input name="detailAddress" maxlength="100" placeholder="동·호수 등 (선택)"></label>
+            <div class="entry-actions">
+              <button class="primary-button" id="address-save" type="submit">주소 저장</button>
+              <button class="secondary-button" id="address-cancel" type="button">취소</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="my-section" id="favorites" data-title="찜" hidden>
+        <div class="section-body">
+          <ul class="entry-list" id="favorite-list"></ul>
+          <a class="text-button" href="../index.html#restaurantTitle">홈에서 음식점 둘러보기</a>
+        </div>
+      </section>
+
+      <section class="my-section" id="reorder" data-title="다시 주문할 메뉴" hidden>
+        <div class="section-body">
+          <p class="muted">모의 장바구니에 담긴 메뉴예요.</p>
+          <ul class="entry-list" id="reorder-list"></ul>
+          <p id="reorder-total"></p>
+        </div>
+      </section>
+      <p id="status" class="feedback" role="status"></p>
+    </main>
+
+    <dialog id="address-search-dialog" aria-labelledby="address-search-title">
+      <div class="address-search-header">
+        <h2 id="address-search-title">주소 검색</h2>
+        <form method="dialog"><button class="secondary-button" type="submit">닫기</button></form>
+      </div>
+      <p id="address-search-status" role="status"></p>
+      <div id="address-search-results"></div>
+    </dialog>
+
+    <nav id="my-bottom-nav" class="bottom-nav" aria-label="하단 메뉴">
+      <a class="nav-item" href="../index.html"><span aria-hidden="true">🏠</span><small>홈</small></a>
+      <a class="nav-item" href="#favorites" data-screen="favorites"><span aria-hidden="true">♥</span><small>찜</small></a>
+      <a class="nav-item" href="#overview" data-screen="overview" aria-current="page"><span aria-hidden="true">👤</span><small>마이페이지</small></a>
+    </nav>
+  </div>
+</body>
+</html>
