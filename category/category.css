@@ -1,0 +1,88 @@
+/* ===============================================
+   주문해조 - 카테고리별 화면 전용 스타일
+   색상·폰트·카드·하단 메뉴는 루트의 ../style.css를 그대로 쓰고,
+   여기에는 내 화면에만 필요한 스타일만 적었어요.
+   =============================================== */
+
+/* ---------- 공통: 뒤로가기가 있는 상단 바 ---------- */
+.page-header { display: flex; align-items: center; gap: 12px; padding: 20px 20px 6px; }
+.back-button { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 0; border-radius: 14px; background: var(--light-green); color: var(--dark-green); font-size: 19px; font-weight: 900; }
+.page-header h1 { flex: 1; min-width: 0; margin: 0; font-size: 20px; letter-spacing: -.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-count { flex-shrink: 0; color: var(--muted); font-size: 12px; }
+
+/* ---------- 화면 1. 카테고리 화면 ---------- */
+.category-banner { min-height: 128px; }
+.category-banner h1 { font-size: 20px; }
+.category-grid { row-gap: 10px; }
+/* "카페·디저트"처럼 긴 이름도 칸을 넘치지 않게 두 줄 허용 */
+.category-grid .category-name,
+.category-scroll .category-name { white-space: normal; text-align: center; word-break: keep-all; line-height: 1.25; }
+.category-guide { margin: 18px 20px 0; padding: 14px 16px; background: #F6F8F5; border-radius: 15px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.category-guide strong { color: var(--dark-green); }
+
+/* ---------- 화면 2. 메뉴 목록 화면 ---------- */
+/* 가로로 넘겨 보는 카테고리 줄 */
+.category-scroll { display: flex; gap: 2px; padding: 8px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+.category-scroll::-webkit-scrollbar { display: none; }
+.category-scroll .category { flex: 0 0 64px; }
+
+/* 정렬 칩 버튼 */
+.sort-chips { display: flex; gap: 7px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.sort-chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #FFFFFF; color: var(--muted); font-size: 12px; }
+.chip.active { border-color: var(--green); background: var(--light-green); color: var(--dark-green); font-weight: 800; }
+
+/* 메뉴 카드: 메인의 .restaurant-card 모양 그대로, 내용만 메뉴 정보 */
+.menu-section { padding-top: 16px; }
+.menu-card .restaurant-menu { margin-bottom: 8px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.menu-price { display: block; font-size: 15px; font-weight: 900; color: var(--dark-green); }
+.menu-kcal { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+/* ---------- 화면 3. 메뉴 선택 화면 ---------- */
+/* 하단 고정 버튼 2줄(버튼 + 하단 메뉴)에 내용이 가려지지 않도록 여백 */
+body[data-page="detail"] .app { padding-bottom: 168px; }
+
+.detail-hero { display: grid; place-items: center; height: 210px; margin: 8px 20px 0; border-radius: 24px; }
+.detail-hero span { font-size: 104px; line-height: 1; }
+.detail-body { padding: 22px 20px 0; }
+.detail-category { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--light-green); color: var(--dark-green); font-size: 11px; font-weight: 800; }
+.detail-body h2 { margin: 12px 0 8px; font-size: 22px; line-height: 1.35; letter-spacing: -.7px; }
+.detail-desc { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* 가격 · 칼로리 정보 칸 */
+.detail-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.fact { padding: 14px 16px; background: #F6F8F5; border-radius: 15px; }
+.fact small { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+.fact strong { font-size: 17px; letter-spacing: -.4px; }
+
+/* 수량 조절 */
+.quantity-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 14px 12px 16px; border: 1px solid var(--line); border-radius: 17px; }
+.quantity-row > span { font-size: 14px; font-weight: 700; }
+.quantity-control { display: flex; align-items: center; gap: 14px; }
+.quantity-control output { min-width: 22px; text-align: center; font-size: 17px; font-weight: 900; }
+.qty-button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 12px; background: var(--light-green); color: var(--dark-green); font-size: 20px; font-weight: 900; }
+.qty-button:disabled { opacity: .35; cursor: default; }
+
+/* 총 금액 · 총 칼로리 */
+.total-box { margin-top: 14px; padding: 16px; background: var(--light-green); border-radius: 17px; }
+.total-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #4E6B53; }
+.total-row + .total-row { margin-top: 8px; }
+.total-row strong { color: var(--dark-green); font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
+.total-row .total-kcal { color: var(--text); font-size: 14px; }
+
+/* 하단 네비게이션 바로 위에 고정되는 버튼 2개 */
+.action-bar { position: fixed; z-index: 11; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1.45fr; gap: 8px; width: min(100%, 390px); padding: 10px 16px; background: #FFFFFF; border-top: 1px solid var(--line); }
+.action-bar[hidden] { display: none; }
+.button-outline, .button-primary { height: 50px; border-radius: 15px; font-size: 15px; font-weight: 800; }
+.button-outline { border: 1.5px solid var(--green); background: #FFFFFF; color: var(--dark-green); }
+.button-primary { border: 0; background: var(--green); color: #FFFFFF; }
+.button-outline:active, .button-primary:active { transform: scale(.98); }
+
+/* 장바구니에 담았을 때 잠깐 뜨는 안내 */
+.toast { position: fixed; z-index: 20; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(calc(100% - 32px), 358px); padding: 13px 16px; border-radius: 15px; background: var(--text); color: #FFFFFF; font-size: 13px; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.toast button { flex-shrink: 0; border: 0; background: transparent; color: #A5D6A7; font-size: 13px; font-weight: 800; text-decoration: underline; }
+
+/* 메뉴를 찾지 못했을 때 */
+.not-found { padding: 60px 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.not-found a { color: var(--dark-green); font-weight: 800; }
