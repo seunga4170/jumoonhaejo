@@ -311,6 +311,7 @@ button {
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -522,7 +523,7 @@ button {
 /* 하단 네비게이션 바로 위 고정 액션 바 */
 .detail-action-bar {
   position: fixed;
-  bottom: 64px; /* .bottom-nav 높이(64px) 바로 위 */
+  bottom: calc(64px + env(safe-area-inset-bottom)); /* .bottom-nav 높이(64px) 바로 위 */
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
@@ -564,7 +565,7 @@ button {
 /* 장바구니 담기 토스트 배너 */
 .cart-toast {
   position: fixed;
-  bottom: 138px;
+  bottom: calc(138px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 36px);
@@ -608,7 +609,9 @@ button {
   transform: translateX(-50%);
   width: 100%;
   max-width: 390px;
-  height: 64px;
+  height: calc(64px + env(safe-area-inset-bottom));
+  min-height: 0;   /* 루트 style.css의 min-height: 72px 무효화 */
+  padding: 0 0 env(safe-area-inset-bottom); /* 루트 style.css의 padding 무효화 */
   background-color: #FFFFFF;
   border-top: 1px solid var(--line);
   display: grid;
@@ -658,4 +661,31 @@ button {
 
 .nav-badge[hidden] {
   display: none;
+}
+
+/* ---------------------------------------------------------
+   루트 style.css와 겹치는 규칙 보정
+   (../style.css의 .section h2, .nav-item span 등이
+    카테고리 화면의 제목·하단 메뉴 글자 크기를 덮어쓰지 않도록)
+--------------------------------------------------------- */
+.menu-section .menu-name {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.detail-section .detail-name {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.bottom-nav .nav-item .nav-icon {
+  font-size: 20px;
+}
+
+.bottom-nav .nav-item .nav-label {
+  font-size: 11px;
+}
+
+.bottom-nav .nav-item .nav-badge {
+  font-size: 10px;
 }

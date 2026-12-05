@@ -1,0 +1,56 @@
+/* =========================================================
+   주문해조 - 결제(저금하기) 화면 전용 스타일 (payment.css)
+   색상 변수와 .app 프레임은 루트 style.css를 그대로 사용해요.
+========================================================= */
+
+.pay-app { padding-bottom: 100px; }
+
+/* 상단 바 */
+.pay-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.pay-header h1 { margin: 0; font-size: 18px; letter-spacing: -.3px; }
+.pay-back { width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; font-size: 19px; font-weight: 700; color: var(--text); }
+.pay-back:hover { background: #F5F8F4; }
+
+/* 로그인 확인 안내 */
+.pay-session { margin: 0; padding: 40px 20px 10px; text-align: center; color: var(--muted); font-size: 14px; }
+.pay-session[hidden] { display: none; }
+.pay-login-link { display: block; text-align: center; color: var(--dark-green); font-weight: 800; }
+.pay-login-link[hidden] { display: none; }
+
+/* 본문 */
+.pay-section { padding: 20px 18px 0; }
+.pay-section h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: -.3px; }
+.pay-list { display: grid; gap: 10px; }
+.pay-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 17px; box-shadow: 0 5px 16px rgba(33, 64, 39, .04); }
+.pay-item-emoji { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px; background: #F5F8F4; font-size: 28px; }
+.pay-item-info { flex: 1; min-width: 0; }
+.pay-item-info strong { display: block; font-size: 14.5px; margin-bottom: 4px; }
+.pay-item-info small { color: var(--muted); font-size: 12px; }
+.pay-item-price { flex-shrink: 0; font-size: 15px; font-weight: 800; }
+
+/* 합계 */
+.pay-summary { padding: 16px; background: #F6F8F5; border-radius: 17px; }
+.pay-row { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); }
+.pay-row + .pay-row { margin-top: 10px; }
+.pay-total { padding-top: 12px; border-top: 1px dashed #D6DDD7; color: var(--text); font-weight: 700; font-size: 15px; }
+.pay-total strong { color: var(--dark-green); font-size: 20px; }
+
+.pay-saving-note { margin: 14px 0 0; padding: 16px; background: var(--light-green); border-radius: 17px; font-size: 13.5px; line-height: 1.7; color: #3E5C43; text-align: center; }
+.pay-saving-note strong { color: var(--dark-green); }
+
+/* 하단 고정 버튼 */
+.pay-bar { position: fixed; z-index: 10; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 390px); padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1px solid var(--line); }
+.pay-bar[hidden] { display: none; }
+.pay-save-btn { width: 100%; height: 52px; border: 0; border-radius: 15px; background: var(--green); color: #FFFFFF; font-size: 16px; font-weight: 800; }
+.pay-save-btn:disabled { opacity: .6; cursor: default; }
+
+/* 빈 화면 · 완료 화면 */
+.pay-empty, .pay-done { padding: 70px 20px 0; text-align: center; }
+.pay-empty[hidden], .pay-done[hidden] { display: none; }
+.pay-empty p { color: var(--muted); font-size: 14px; }
+.pay-done-emoji { display: block; font-size: 72px; }
+.pay-done h2 { margin: 14px 0 6px; font-size: 22px; color: var(--dark-green); }
+.pay-done p { margin: 0 0 26px; color: var(--muted); font-size: 14px; }
+.pay-done-actions { display: grid; gap: 10px; }
+.pay-link-btn { display: block; padding: 15px; border-radius: 15px; background: var(--green); color: #FFFFFF; font-weight: 800; text-decoration: none; }
+.pay-link-btn.outline { background: #FFFFFF; border: 1.5px solid var(--green); color: var(--dark-green); }

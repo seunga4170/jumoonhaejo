@@ -7,8 +7,8 @@
 const CART_PAGE_URL = "../cart.html";       // 장바구니 화면 경로
 const PAYMENT_PAGE_URL = "../payment.html"; // 결제(저금하기) 화면 경로
 const HOME_PAGE_URL = "../index.html";      // 메인 홈 경로
-const SEARCH_PAGE_URL = "../search.html";   // 검색 화면 경로
-const ORDERS_PAGE_URL = "../orders.html";   // 주문(저금)내역 화면 경로
+const FAVORITES_PAGE_URL = "../myPage/index.html#favorites"; // 찜 목록 (마이페이지)
+const MYPAGE_URL = "../myPage/index.html";  // 마이페이지 경로
 
 // localStorage 키 상수
 const STORAGE_CART_KEY = "cart";
@@ -41,6 +41,17 @@ function getCartItems() {
   }
 }
 
+// localStorage에 안전하게 저장 (사생활 보호 모드 등에서 실패해도 화면이 멈추지 않도록)
+function saveList(key, list) {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    alert("저장 공간을 사용할 수 없어요. 브라우저 설정을 확인해 주세요.");
+    return false;
+  }
+}
+
 // 하단 네비게이션 장바구니 수량 뱃지 업데이트
 function updateNavCartBadge() {
   const badge = document.getElementById("navCartBadge");
@@ -61,9 +72,9 @@ function updateNavCartBadge() {
 function syncBottomNavLinks() {
   const navMap = {
     home: HOME_PAGE_URL,
-    search: SEARCH_PAGE_URL,
+    favorites: FAVORITES_PAGE_URL,
     cart: CART_PAGE_URL,
-    orders: ORDERS_PAGE_URL
+    mypage: MYPAGE_URL
   };
 
   document.querySelectorAll(".bottom-nav .nav-item[data-nav]").forEach((link) => {
@@ -318,7 +329,7 @@ function initDetailPage() {
       cartList.push(newItem);
     }
 
-    localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cartList));
+    if (!saveList(STORAGE_CART_KEY, cartList)) return;
     updateNavCartBadge();
 
     // 토스트 알림 표시
@@ -337,7 +348,9 @@ function initDetailPage() {
   // [바로 결제하기] 클릭: localStorage "order" 키에 메뉴 1개짜리 배열로 저장 후 결제 화면 이동
   directPayBtn.addEventListener("click", () => {
     const orderPayload = [buildPayloadItem()];
-    localStorage.setItem(STORAGE_ORDER_KEY, JSON.stringify(orderPayload));
+    if (!saveList(STORAGE_ORDER_KEY, orderPayload)) return;
+    // 바로 결제임을 표시 (결제 화면이 장바구니를 비우지 않도록)
+    try { localStorage.setItem("orderSource", "direct"); } catch (e) { /* 무시 */ }
     window.location.href = PAYMENT_PAGE_URL;
   });
 
@@ -359,4 +372,4 @@ document.addEventListener("DOMContentLoaded", () => {
   } else if (pageType === "detail") {
     initDetailPage();
   }
-});
+});

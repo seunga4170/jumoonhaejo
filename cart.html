@@ -31,28 +31,14 @@
 
         <!-- 장바구니 본문 -->
         <main class="cart-body">
-            <!-- 담은 메뉴 카드 -->
-            <div class="cart-card" id="cartItem">
-                <div class="card-header">
-                    <h2 class="item-name">생연어 아보카도 포케</h2>
-                    <button class="delete-btn" id="deleteBtn">❌</button>
-                </div>
-                
-                <p class="item-desc">옵션: 스리라차 마요 소스, 현미밥</p>
-                
-                <div class="price-qty-row">
-                    <span class="price" data-price="12900">12,900원</span>
-                    
-                    <div class="qty-control">
-                        <button class="qty-btn minus">-</button>
-                        <span class="qty">1</span>
-                        <button class="qty-btn plus">+</button>
-                    </div>
-                </div>
-            </div>
+            <!-- 담은 메뉴 카드: cart.js가 localStorage "cart" 데이터를 읽어 그려요 -->
+            <div id="cartList"></div>
+
+            <!-- 장바구니가 비었을 때 -->
+            <p id="cartEmpty" class="cart-empty" hidden>장바구니가 비어 있어요.<br>먹고 싶은 메뉴를 담아 보세요! 🛒</p>
 
             <!-- 메뉴 추가 버튼 -->
-            <button class="add-more-btn" onclick="location.href='index.html'">
+            <button class="add-more-btn" onclick="location.href='category/category.html'">
                 + 메뉴 더 담으러 가기
             </button>
 
@@ -60,26 +46,26 @@
             <div class="cart-summary">
                 <div class="summary-row">
                     <span>주문금액</span>
-                    <span id="orderTotal">12,900원</span>
+                    <span id="orderTotal">0원</span>
                 </div>
                 <div class="summary-row">
-                    <span>배달팁</span>
-                    <span id="deliveryFee">2,000원</span>
+                    <span>총 칼로리</span>
+                    <span id="totalKcal">0kcal</span>
                 </div>
                 <hr class="summary-line">
                 <div class="summary-row total">
                     <span>총 결제금액</span>
-                    <span id="finalTotal" class="highlight">14,900원</span>
+                    <span id="finalTotal" class="highlight">0원</span>
                 </div>
             </div>
         </main>
 
         <!-- 하단 주문 버튼 -->
         <div class="cart-bottom">
-            <button id="orderBtn" class="order-submit-btn">주문 하기</button>
+            <button id="orderBtn" class="order-submit-btn">결제하러 가기</button>
         </div>
     </div>
 
     <script src="cart.js"></script>
 </body>
-</html>
+</html>

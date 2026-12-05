@@ -7,15 +7,9 @@ const restaurants = [
   { id: 5, name: "가벼운 디저트", category: "저칼로리 간식", menu: "그릭요거트 · 과일컵", rating: "4.8", time: "20~30분", fee: "1,000원", emoji: "🍓", color: "#FFF0F2" }
 ];
 
-// 2. 카테고리 목록
-const categories = [
-  { name: "전체", emoji: "🌿" },
-  { name: "샐러드", emoji: "🥗" },
-  { name: "포케", emoji: "🍚" },
-  { name: "샌드위치", emoji: "🥪" },
-  { name: "도시락", emoji: "🍱" },
-  { name: "저칼로리 간식", emoji: "🍓" }
-];
+// 2. 카테고리 목록: 카테고리 화면(category/data.js)의 CATEGORIES를 그대로 사용해요.
+//    가게 단계 없이 카테고리를 누르면 바로 그 카테고리의 메뉴 목록으로 이동합니다.
+const categories = typeof CATEGORIES !== "undefined" ? CATEGORIES : [];
 
 const categoryList = document.querySelector("#categoryList");
 const restaurantList = document.querySelector("#restaurantList");
@@ -24,7 +18,6 @@ const resultCount = document.querySelector("#resultCount");
 const emptyMessage = document.querySelector("#emptyMessage");
 const deliveryAddress = document.querySelector("#deliveryAddress");
 const initialAddress = deliveryAddress.textContent;
-let selectedCategory = "전체";
 const homeApp = document.querySelector("#home-app");
 const homeSession = document.querySelector("#home-session");
 
@@ -81,31 +74,26 @@ function favoriteButton(restaurant, isFavorite) {
   return button;
 }
 
-// 3. 카테고리 버튼 생성
+// 3. 카테고리 버튼 생성 (누르면 category/menu.html?cat=카테고리명 으로 이동)
 function renderCategories() {
   categoryList.innerHTML = "";
   categories.forEach((category) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "category" + (selectedCategory === category.name ? " selected" : "");
-    button.setAttribute("aria-pressed", String(selectedCategory === category.name));
+    button.className = "category";
     button.innerHTML = `<span class="category-emoji" aria-hidden="true">${category.emoji}</span><span class="category-name">${category.name}</span>`;
     button.addEventListener("click", () => {
-      selectedCategory = category.name;
-      renderCategories();
-      renderRestaurants();
+      window.location.href = `category/menu.html?cat=${encodeURIComponent(category.name)}`;
     });
     categoryList.appendChild(button);
   });
 }
 
-// 4. 검색어 + 카테고리에 맞는 음식점 카드만 표시
+// 4. 검색어에 맞는 음식점 카드만 표시 (카테고리는 이제 메뉴 목록 화면으로 이동)
 function renderRestaurants() {
   const keyword = searchInput.value.trim().toLowerCase();
   const filtered = restaurants.filter((restaurant) => {
-    const matchesCategory = selectedCategory === "전체" || restaurant.category === selectedCategory;
-    const matchesSearch = `${restaurant.name} ${restaurant.menu} ${restaurant.category}`.toLowerCase().includes(keyword);
-    return matchesCategory && matchesSearch;
+    return `${restaurant.name} ${restaurant.menu} ${restaurant.category}`.toLowerCase().includes(keyword);
   });
 
   restaurantList.innerHTML = "";
@@ -139,12 +127,16 @@ function openRestaurant(id) {
   // window.location.href = `restaurant.html?id=${id}`;
 }
 
-// 6. 상단 장바구니와 홈 버튼
+// 6. 상단 장바구니와 홈 버튼 (장바구니는 cart.html로 이동)
 document.querySelectorAll("[data-page]").forEach((button) => {
   button.addEventListener("click", () => {
     const page = button.dataset.page;
     if (page === "홈") {
       window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (page === "장바구니") {
+      window.location.href = "cart.html";
       return;
     }
     if (myPageStorage.read().reorderItems.length) {

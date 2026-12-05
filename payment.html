@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제하기 | 주문해조</title>
+  <!-- 메인과 같은 공통 스타일 + 결제 화면 전용 스타일 -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="payment.css" />
+  <!-- 로그인 확인 + 마이페이지 저장소 (저금 기록을 마이페이지 "저금현황"에 쌓기 위해) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="auth-client.js" defer></script>
+  <script src="myPage/storage.js" defer></script>
+  <script src="payment.js" defer></script>
+</head>
+<body>
+  <div class="app pay-app">
+    <!-- 상단 바 -->
+    <header class="pay-header">
+      <button type="button" id="payBackBtn" class="pay-back" aria-label="뒤로가기">←</button>
+      <h1>결제하기</h1>
+    </header>
+
+    <!-- 로그인 확인 중 / 실패 안내 -->
+    <p id="paySession" class="pay-session" role="status">로그인 상태를 확인하고 있어요.</p>
+    <a href="login.html" id="payLoginLink" class="pay-login-link" hidden>로그인으로 이동</a>
+
+    <!-- 결제 본문 -->
+    <main id="payMain" hidden>
+      <section class="pay-section">
+        <h2>주문 메뉴</h2>
+        <div id="payList" class="pay-list"></div>
+      </section>
+
+      <section class="pay-section">
+        <div class="pay-summary">
+          <div class="pay-row"><span>주문금액</span><span id="payOrderTotal">0원</span></div>
+          <div class="pay-row"><span>총 칼로리</span><span id="payTotalKcal">0kcal</span></div>
+          <div class="pay-row pay-total"><span>저금할 금액</span><strong id="payFinalTotal">0원</strong></div>
+        </div>
+
+        <!-- 저금 컨셉 안내 -->
+        <p class="pay-saving-note">
+          이 메뉴를 참으면 <strong id="paySaveMoney">0원</strong>을 저금하고<br />
+          <strong id="paySaveKcal">0kcal</strong>를 아낄 수 있어요! 💚
+        </p>
+      </section>
+    </main>
+
+    <!-- 주문할 메뉴가 없을 때 -->
+    <section id="payEmpty" class="pay-empty" hidden>
+      <p>결제할 메뉴가 없어요. 🌱</p>
+      <a href="category/category.html" class="pay-link-btn">메뉴 고르러 가기</a>
+    </section>
+
+    <!-- 저금 완료 화면 -->
+    <section id="payDone" class="pay-done" hidden>
+      <span class="pay-done-emoji" aria-hidden="true">🐷</span>
+      <h2><span id="payDoneAmount">0원</span> 저금 완료!</h2>
+      <p>오늘도 한 끼 참고 돈을 아꼈어요.</p>
+      <div class="pay-done-actions">
+        <a href="myPage/index.html#savings" class="pay-link-btn">저금 현황 보기</a>
+        <a href="index.html" class="pay-link-btn outline">홈으로</a>
+      </div>
+    </section>
+
+    <!-- 하단 고정 저금하기 버튼 -->
+    <div id="payBar" class="pay-bar" hidden>
+      <button type="button" id="saveBtn" class="pay-save-btn">0원 저금하기</button>
+    </div>
+  </div>
+</body>
+</html>
