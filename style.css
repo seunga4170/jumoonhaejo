@@ -56,7 +56,11 @@ button { cursor: pointer; }
 .section-title-row h2 { margin-bottom: 14px; }
 .result-count { align-self: flex-start; color: var(--muted); font-size: 12px; }
 .restaurant-list { display: grid; gap: 13px; }
+.restaurant-row { position: relative; }
 .restaurant-card { display: flex; width: 100%; align-items: center; gap: 14px; padding: 11px; text-align: left; background: white; border: 1px solid var(--line); border-radius: 17px; box-shadow: 0 5px 16px rgba(33, 64, 39, .04); }
+.restaurant-row .restaurant-card { padding-right: 49px; }
+.favorite-button { position: absolute; top: 8px; right: 6px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #F5F8F4; color: var(--dark-green); font-size: 20px; }
+.favorite-button[aria-pressed="true"] { background: var(--light-green); }
 .restaurant-card:hover { border-color: #B7DDB9; }
 .restaurant-image { display: grid; place-items: center; flex-shrink: 0; width: 100px; height: 100px; border-radius: 13px; font-size: 52px; }
 .restaurant-info { min-width: 0; }
@@ -65,11 +69,11 @@ button { cursor: pointer; }
 .restaurant-meta { display: block; font-size: 11px; margin-top: 5px; }
 .restaurant-meta .star { color: #F5A524; }
 .empty-message { text-align: center; padding: 38px 8px; color: var(--muted); font-size: 13px; }
-.bottom-nav { position: fixed; z-index: 10; bottom: 0; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, 1fr); width: min(100%, 390px); min-height: 72px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: white; border-top: 1px solid var(--line); }
-.nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; background: transparent; color: #87918A; }
+.bottom-nav { position: fixed; z-index: 10; bottom: 0; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 390px); min-height: 72px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: white; border-top: 1px solid var(--line); }
+.nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; background: transparent; color: #657368; text-decoration: none; }
 .nav-item span { font-size: 23px; }
 .nav-item small { font-size: 11px; }
-.nav-item.active { color: var(--dark-green); font-weight: 800; }
+.nav-item[aria-current="page"] { color: var(--dark-green); font-weight: 800; }
 
 /* 390px보다 작은 휴대폰에서도 자연스럽게 축소 */
 @media (max-width: 350px) {
