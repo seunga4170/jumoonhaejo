@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>주문해조 | 주문하기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    }
+
+    body {
+      background-color: #f3f5f3;
+      color: #191f28;
+      margin: 0;
+    }
+
+    /* 이번 주문 방어 예정치를 보여주는 연한 스트라이프 프로그레스 바 */
+    .preview-stripe {
+      background-image: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.35) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0.35) 75%,
+        transparent 75%,
+        transparent
+      );
+      background-size: 12px 12px;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+  <div class="w-full max-w-[420px] bg-[#f6f8f6] min-h-screen flex flex-col pb-[104px] relative shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
+    
+    <!-- 상단 헤더 -->
+    <header class="bg-white px-5 py-4 flex items-center justify-center sticky top-0 z-20 border-b border-[#eef1ee]">
+      <button
+        type="button"
+        onclick="showToast('장바구니 이전 화면입니다 🥗')"
+        aria-label="뒤로가기"
+        class="absolute left-[18px] text-[22px] text-[#191f28] hover:opacity-70 transition cursor-pointer"
+      >
+        ←
+      </button>
+      <h1 class="text-[17px] font-extrabold text-[#191f28]">주문하기</h1>
+    </header>
+
+    <!-- 상단 누적 절약 배너 + 가짜배달 안내 -->
+    <div class="bg-white px-4 pt-3 pb-4 mb-2.5">
+      <div class="bg-[#eaf5ea] rounded-[14px] px-4 py-3 text-center text-[13.5px] font-semibold text-[#1f2922] mb-4">
+        💚 주문해조로 총 <strong id="cumulativeSavings" class="text-[#3d9943] font-extrabold">214,473원</strong> 식비를 아꼈어요
+      </div>
+      <div class="flex items-center justify-between px-1">
+        <div class="text-[15.5px] font-extrabold text-[#191f28] flex items-center gap-1.5">
+          <span>가짜배달</span>
+          <span class="bg-[#eaf5ea] text-[#3d9943] text-[11px] font-extrabold px-2 py-0.5 rounded-full">입금</span>
+          <span>로 받을게요</span>
+        </div>
+        <div class="text-[13px] font-semibold text-[#4e5968]">🕒 0분 후 통장 도착</div>
+      </div>
+    </div>
+
+    <!-- 본문 카드 리스트 -->
+    <main class="px-4 flex flex-col gap-3">
+      
+      <!-- 1. 담은 메뉴 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="text-[16px] font-extrabold text-[#191f28]">담은 메뉴</h2>
+          <span class="text-[12px] font-bold text-[#3d9943] bg-[#eaf5ea] px-2.5 py-1 rounded-full">칼로리 방어 중</span>
+        </div>
+        <div class="flex gap-3.5 items-center">
+          <div class="w-16 h-16 rounded-[14px] bg-[#fdf0e6] flex items-center justify-center text-[30px] shrink-0" aria-hidden="true">
+            🍣
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[14.5px] font-bold text-[#191f28] mb-1 truncate">[포케로운 하루] 연어 포케</div>
+            <div id="menuUnitSummary" class="text-[15px] font-extrabold text-[#191f28] mb-0.5">12,900원</div>
+            <div class="text-[12.5px] text-[#8b95a1]">
+              예상 칼로리: <span id="menuKcalPreview" class="text-[#3d9943] font-semibold">540 kcal</span> 방어
+            </div>
+          </div>
+          <!-- 수량 조절 컨트롤 -->
+          <div class="flex items-center gap-2.5 bg-[#f4f7f4] px-2.5 py-1.5 rounded-xl shrink-0">
+            <button
+              type="button"
+              onclick="changeQuantity(-1)"
+              aria-label="수량 감소"
+              class="w-6 h-6 rounded-lg bg-white text-[#3d9943] font-extrabold text-[15px] flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+            >
+              −
+            </button>
+            <span id="qtyDisplay" class="text-[14px] font-extrabold text-[#191f28] min-w-[14px] text-center">1</span>
+            <button
+              type="button"
+              onclick="changeQuantity(1)"
+              aria-label="수량 증가"
+              class="w-6 h-6 rounded-lg bg-white text-[#3d9943] font-extrabold text-[15px] flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 배달주소 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div onclick="openEditModal('address')" class="flex items-center justify-between gap-3 cursor-pointer group">
+          <div>
+            <h2 class="text-[16px] font-extrabold text-[#191f28] mb-2">배달주소</h2>
+            <div class="text-[14.5px] font-bold text-[#191f28] mb-1 flex items-center gap-1.5">
+              <span>🏠</span>
+              <span id="addressTitleText">우리집</span>
+            </div>
+            <div id="addressDetailText" class="text-[13.5px] text-[#4e5968] leading-snug">서울시 구로구 내 통장 1004호</div>
+            <div class="text-[12.5px] text-[#8b95a1] mt-0.5">실제 음식 대신 의지력이 배송됩니다</div>
+          </div>
+          <span class="text-[#b0b8c1] text-[20px] group-hover:translate-x-0.5 transition shrink-0">›</span>
+        </div>
+      </section>
+
+      <!-- 3. 라이더 요청사항 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div onclick="openEditModal('rider')" class="flex items-center justify-between gap-3 cursor-pointer group">
+          <div>
+            <h2 class="text-[16px] font-extrabold text-[#191f28] mb-2">라이더 요청사항</h2>
+            <div id="riderMemoText" class="text-[13.5px] text-[#4e5968] leading-snug">야식 유혹은 문 앞에 두고 돌아가주세요.</div>
+          </div>
+          <span class="text-[#b0b8c1] text-[20px] group-hover:translate-x-0.5 transition shrink-0">›</span>
+        </div>
+      </section>
+
+      <!-- 4. 내 연락처 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div onclick="openEditModal('phone')" class="flex items-center justify-between gap-3 cursor-pointer group">
+          <div>
+            <h2 class="text-[16px] font-extrabold text-[#191f28] mb-2">내 연락처</h2>
+            <div class="text-[13.5px] text-[#4e5968] flex items-center flex-wrap gap-1.5">
+              <span id="phoneText">010-1234-5678</span>
+              <span class="inline-block border border-[#d1d6db] rounded-full text-[11px] font-semibold text-[#4e5968] px-2 py-0.5">
+                ✓ 유혹차단 / 안심번호
+              </span>
+            </div>
+          </div>
+          <span class="text-[#b0b8c1] text-[20px] group-hover:translate-x-0.5 transition shrink-0">›</span>
+        </div>
+      </section>
+
+      <!-- 5. 가게 요청사항 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <h2 class="text-[16px] font-extrabold text-[#191f28] mb-3.5">가게 요청사항</h2>
+        <select
+          id="storeRequest"
+          class="w-full px-3.5 py-3 border border-[#e5e8eb] rounded-xl text-[14px] text-[#4e5968] bg-white outline-none focus:border-[#4caf50] mb-3.5 transition"
+        >
+          <option value="요청사항 없음">요청사항 없음</option>
+          <option value="칼로리는 빼고 포만감만 주세요">칼로리는 빼고 포만감만 주세요</option>
+          <option value="오늘 야식은 눈으로만 먹을게요">오늘 야식은 눈으로만 먹을게요</option>
+          <option value="배달비까지 통장에 차곡차곡 넣어주세요">배달비까지 통장에 차곡차곡 넣어주세요</option>
+        </select>
+        <label class="flex items-center gap-2.5 text-[14px] font-bold text-[#191f28] cursor-pointer select-none">
+          <input type="checkbox" checked class="w-5 h-5 accent-[#3d9943] rounded cursor-pointer" />
+          <span>수저·포크 안 받기 (안 먹을 거니까!)</span>
+        </label>
+      </section>
+
+      <!-- 6. 결제수단 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <h2 class="text-[16px] font-extrabold text-[#191f28] mb-3">결제수단</h2>
+
+        <!-- 옵션 1: 주문해조 페이머니 -->
+        <div
+          id="payOption1"
+          onclick="selectPayment('payOption1', '주문해조 페이머니')"
+          class="flex items-center justify-between py-2.5 cursor-pointer"
+        >
+          <div class="flex items-center gap-2.5 text-[14.5px] font-bold text-[#191f28]">
+            <span class="radio-dot w-5 h-5 rounded-full border-2 border-[#d1d6db] inline-flex items-center justify-center transition">
+              <span class="w-2 h-2 rounded-full bg-white hidden"></span>
+            </span>
+            <span>💚 주문해조 페이머니</span>
+            <span class="bg-[#eaf5ea] text-[#3d9943] text-[11px] font-bold px-2 py-0.5 rounded-md">절약 100% 적립</span>
+          </div>
+        </div>
+
+        <div class="bg-[#f4f8f4] rounded-xl px-3.5 py-3 text-[12.5px] text-[#4e5968] my-1.5 flex items-center gap-2.5">
+          <span>💰</span>
+          <span>가짜 결제하면 결제 금액 전액이 <strong class="text-[#3d9943]">내 절약 통장</strong>에 기록돼요!</span>
+        </div>
+
+        <!-- 옵션 2: 신용·체크카드 (가짜 결제) -->
+        <div
+          id="payOption2"
+          onclick="selectPayment('payOption2', '신용·체크카드 (가짜 결제)')"
+          class="flex items-center justify-between py-2.5 cursor-pointer"
+        >
+          <div class="flex items-center gap-2.5 text-[14.5px] font-bold text-[#191f28]">
+            <span class="radio-dot w-5 h-5 rounded-full border-2 border-[#3d9943] bg-[#3d9943] inline-flex items-center justify-center transition">
+              <span class="w-2 h-2 rounded-full bg-white block"></span>
+            </span>
+            <span>신용·체크카드 (가짜 결제)</span>
+          </div>
+          <span
+            onclick="event.stopPropagation(); showToast('가짜 결제 전용 계좌가 연결되어 있어요!')"
+            class="text-[13px] text-[#8b95a1] hover:text-[#4e5968]"
+          >
+            변경 ›
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2 pb-1 pl-[30px]">
+          <div class="w-12 h-8 bg-[#4caf50] text-white rounded-md font-black text-[13px] flex items-center justify-center shrink-0">
+            입금
+          </div>
+          <div>
+            <div class="text-[14px] font-bold text-[#191f28]">내 비상금 적금통장</div>
+            <div class="text-[12px] text-[#8b95a1]">실제 출금 0원 (280*)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 최종 결제(방어) 금액 요약 + 30만 원 절약 목표 트래커 -->
+      <section class="bg-white rounded-[18px] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div class="flex justify-between text-[14px] text-[#4e5968] mb-2.5">
+          <span>메뉴금액</span>
+          <span id="summaryMenuPrice" class="font-semibold text-[#191f28]">12,900원</span>
+        </div>
+        <div class="flex justify-between text-[14px] text-[#4e5968] mb-2.5">
+          <span>배달팁</span>
+          <span id="summaryDeliveryTip" class="font-semibold text-[#191f28]">2,000원</span>
+        </div>
+        <div class="flex justify-between text-[14px] text-[#4e5968]">
+          <span>방어 칼로리</span>
+          <span id="summaryKcal" class="font-semibold text-[#3d9943]">540 kcal</span>
+        </div>
+
+        <div class="border-t-[1.5px] border-[#191f28] my-3.5"></div>
+
+        <div class="flex justify-between items-center text-[16px] font-extrabold text-[#191f28]">
+          <span>결제(입금)금액</span>
+          <strong id="summaryTotalPrice" class="text-[20px] text-[#191f28]">14,900원</strong>
+        </div>
+
+        <!-- 30만 원 절약 목표 달성 트래커 영역 -->
+        <div class="mt-4 bg-[#f4f9f4] border border-[#d8ecd9] rounded-[14px] p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[13.5px] font-extrabold text-[#1f2922] flex items-center gap-1.5">
+              <span>🎯</span>
+              <span>30만 원 절약 챌린지</span>
+            </span>
+            <span
+              id="goalPercentBadge"
+              class="bg-[#3d9943] text-white text-[11.5px] font-extrabold px-2.5 py-0.5 rounded-full"
+            >
+              71.5% 달성
+            </span>
+          </div>
+
+          <!-- 목표 달성률 프로그레스 바 (현재 누적 + 이번 주문 방어 예정치 미리보기) -->
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden mb-3.5 flex border border-[#e2f0e3]">
+            <div
+              id="goalCurrentBar"
+              class="h-full bg-[#4caf50] transition-all duration-500 ease-out"
+              style="width: 71.5%;"
+            ></div>
+            <div
+              id="goalPreviewBar"
+              class="h-full bg-[#a5d6a7] preview-stripe transition-all duration-300 ease-out"
+              style="width: 5%;"
+              title="이번 주문 방어 시 추가 달성"
+            ></div>
+          </div>
+
+          <!-- 핵심 3줄 절약 & 목표 달성 지표 -->
+          <div class="flex flex-col gap-2 text-[13.5px]">
+            <div class="flex justify-between items-center">
+              <span class="text-[#4e5968] font-medium">이번 주문 방어 금액</span>
+              <strong id="trackerOrderDefense" class="text-[#3d9943] font-extrabold">14,900원</strong>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-[#4e5968] font-medium">이번 달 누적 절약 금액</span>
+              <strong id="trackerMonthlySaved" class="text-[#191f28] font-bold">214,473원</strong>
+            </div>
+            <div class="border-t border-[#d8ecd9] pt-2 mt-0.5 flex justify-between items-center">
+              <span class="text-[#1f2922] font-bold">30만 원 절약 목표까지</span>
+              <strong id="trackerGoalRemaining" class="text-[#2e7d32] font-extrabold text-[14.5px]">85,527원 남음</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 8. 하단 고정 주문해조 바 -->
+    <div class="fixed bottom-0 w-full max-w-[420px] bg-white px-4 pt-3 pb-5 border-t border-[#eef1ee] flex items-center justify-between gap-3 z-30">
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[12px] font-bold text-[#191f28]">실제 출금 0원! 💚</span>
+        <span id="bottomSavedText" class="text-[12.5px] font-extrabold text-[#3d9943]">14,900원 통장 방어</span>
+      </div>
+      <button
+        type="button"
+        onclick="handleFakeOrder()"
+        class="flex-1 max-w-[220px] bg-[#4caf50] hover:bg-[#43a047] active:scale-[0.98] text-white font-extrabold text-[16px] py-3.5 px-4 rounded-[14px] transition cursor-pointer shadow-[0_4px_14px_rgba(76,175,80,0.28)]"
+      >
+        <span id="ctaBtnPrice">14,900원</span> 주문해조
+      </button>
+    </div>
+  </div>
+
+  <!-- 정보 수정 모달 (배달주소 / 라이더 요청사항 / 연락처) -->
+  <div id="editModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-5 z-50">
+    <div class="bg-white w-full max-w-[340px] rounded-[22px] p-6 animate-pop">
+      <h3 id="editModalTitle" class="text-[18px] font-extrabold text-[#191f28] mb-3">정보 수정</h3>
+      <div id="editSecondaryWrap" class="mb-2.5 hidden">
+        <label class="block text-[12px] font-bold text-[#4e5968] mb-1">배송지 별칭</label>
+        <input
+          type="text"
+          id="editSecondaryInput"
+          class="w-full px-3.5 py-2.5 border border-[#e5e8eb] rounded-xl text-[14px] outline-none focus:border-[#4caf50]"
+        />
+      </div>
+      <div class="mb-4">
+        <label id="editPrimaryLabel" class="block text-[12px] font-bold text-[#4e5968] mb-1">내용 입력</label>
+        <input
+          type="text"
+          id="editPrimaryInput"
+          class="w-full px-3.5 py-2.5 border border-[#e5e8eb] rounded-xl text-[14px] outline-none focus:border-[#4caf50]"
+        />
+      </div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          onclick="closeEditModal()"
+          class="flex-1 bg-[#f2f4f6] text-[#4e5968] font-bold text-[14px] py-3 rounded-xl cursor-pointer"
+        >
+          취소
+        </button>
+        <button
+          type="button"
+          onclick="saveEditModal()"
+          class="flex-1 bg-[#4caf50] text-white font-bold text-[14px] py-3 rounded-xl cursor-pointer"
+        >
+          저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 주문해조 완료 축하 모달 -->
+  <div id="completeModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-5 z-50">
+    <div class="bg-white w-full max-w-[340px] rounded-[24px] p-6 text-center animate-pop">
+      <span id="modalPayBadge" class="inline-block bg-[#eaf5ea] text-[#3d9943] text-[12px] font-extrabold px-3 py-1 rounded-full mb-2.5">
+        신용·체크카드 (가짜 결제) 기록 완료
+      </span>
+      <div class="text-[42px] mb-1">🎉</div>
+      <h3 class="text-[20px] font-extrabold text-[#191f28] mb-1">주문해조 완료!</h3>
+      <p class="text-[13px] text-[#6b766e] mb-4">배달 유혹을 이겨내고 목표에 한 걸음 더 가까워졌어요.</p>
+
+      <div class="bg-[#f4f8f4] rounded-[16px] p-4 mb-4 flex flex-col gap-2 text-[13.5px]">
+        <div class="flex justify-between items-center">
+          <span class="text-[#556158]">이번 주문 방어 금액</span>
+          <strong id="modalSavedMoney" class="text-[#3d9943] font-extrabold">+ 14,900원</strong>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-[#556158]">방어한 칼로리</span>
+          <strong id="modalSavedKcal" class="text-[#3d9943] font-extrabold">- 540 kcal</strong>
+        </div>
+        <div class="border-t border-[#e2ece2] pt-2 flex justify-between items-center">
+          <span class="text-[#556158] font-semibold">이번 달 누적 절약 금액</span>
+          <strong id="modalTotalCumulative" class="text-[#191f28] font-extrabold">229,373원</strong>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-[#556158] font-semibold">30만 원 절약 목표까지</span>
+          <strong id="modalGoalStatus" class="text-[#3d9943] font-extrabold">70,627원 남음</strong>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="closeCompleteModal()"
+        class="w-full bg-[#4caf50] hover:bg-[#43a047] text-white font-bold text-[15px] py-3.5 rounded-xl transition cursor-pointer"
+      >
+        💚 오늘도 통장과 몸매를 지켰어요!
+      </button>
+    </div>
+  </div>
+
+  <!-- 가벼운 안내 토스트 메시지 -->
+  <div
+    id="toastMessage"
+    class="fixed bottom-[96px] left-1/2 -translate-x-1/2 bg-[#191f28]/90 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  ></div>
+
+  <script>
+    // 상태 상수 및 초기값
+    const UNIT_PRICE = 12900;
+    const UNIT_KCAL = 540;
+    const DELIVERY_TIP = 2000;
+    const MONTHLY_GOAL = 300000;
+
+    let quantity = 1;
+    let cumulativeSaved = 214473;
+    let selectedPayMethod = "신용·체크카드 (가짜 결제)";
+    let currentEditType = null;
+
+    // 모든 금액, 칼로리 및 30만 원 절약 목표 트래커 동기화
+    function updateAllCalculations() {
+      const menuTotal = UNIT_PRICE * quantity;
+      const kcalTotal = UNIT_KCAL * quantity;
+      const grandTotal = menuTotal + DELIVERY_TIP;
+
+      // 메뉴 카드 업데이트
+      document.getElementById("qtyDisplay").textContent = quantity;
+      document.getElementById("menuUnitSummary").textContent = `${menuTotal.toLocaleString()}원`;
+      document.getElementById("menuKcalPreview").textContent = `${kcalTotal.toLocaleString()} kcal`;
+
+      // 최종 결제(입금) 요약 카드 업데이트
+      document.getElementById("summaryMenuPrice").textContent = `${menuTotal.toLocaleString()}원`;
+      document.getElementById("summaryDeliveryTip").textContent = `${DELIVERY_TIP.toLocaleString()}원`;
+      document.getElementById("summaryKcal").textContent = `${kcalTotal.toLocaleString()} kcal`;
+      document.getElementById("summaryTotalPrice").textContent = `${grandTotal.toLocaleString()}원`;
+
+      // 30만 원 절약 목표 트래커 계산
+      const remaining = Math.max(0, MONTHLY_GOAL - cumulativeSaved);
+      const currentPercent = Math.min(100, (cumulativeSaved / MONTHLY_GOAL) * 100);
+      const previewPercent = Math.min(100 - currentPercent, (grandTotal / MONTHLY_GOAL) * 100);
+
+      document.getElementById("trackerOrderDefense").textContent = `${grandTotal.toLocaleString()}원`;
+      document.getElementById("trackerMonthlySaved").textContent = `${cumulativeSaved.toLocaleString()}원`;
+
+      const remainingEl = document.getElementById("trackerGoalRemaining");
+      if (remaining === 0) {
+        remainingEl.textContent = "🎉 목표 달성 완료!";
+      } else {
+        remainingEl.textContent = `${remaining.toLocaleString()}원 남음`;
+      }
+
+      document.getElementById("goalPercentBadge").textContent =
+        remaining === 0 ? "100% 달성 🎉" : `${currentPercent.toFixed(1)}% 달성`;
+      document.getElementById("goalCurrentBar").style.width = `${currentPercent}%`;
+      document.getElementById("goalPreviewBar").style.width = `${previewPercent}%`;
+
+      // 하단 고정 주문 바 업데이트
+      document.getElementById("bottomSavedText").textContent = `${grandTotal.toLocaleString()}원 통장 방어`;
+      document.getElementById("ctaBtnPrice").textContent = `${grandTotal.toLocaleString()}원`;
+    }
+
+    // 수량 변경 (+/-)
+    function changeQuantity(delta) {
+      const nextQty = quantity + delta;
+      if (nextQty < 1) {
+        showToast("최소 1개 이상 담아야 방어할 수 있어요! 💪");
+        return;
+      }
+      quantity = nextQty;
+      updateAllCalculations();
+    }
+
+    // 결제수단 선택
+    function selectPayment(optionId, methodName) {
+      selectedPayMethod = methodName;
+      ["payOption1", "payOption2"].forEach((id) => {
+        const el = document.getElementById(id);
+        const dot = el.querySelector(".radio-dot");
+        const inner = dot.querySelector("span");
+        if (id === optionId) {
+          dot.classList.remove("border-[#d1d6db]");
+          dot.classList.add("border-[#3d9943]", "bg-[#3d9943]");
+          inner.classList.remove("hidden");
+          inner.classList.add("block");
+        } else {
+          dot.classList.remove("border-[#3d9943]", "bg-[#3d9943]");
+          dot.classList.add("border-[#d1d6db]");
+          inner.classList.remove("block");
+          inner.classList.add("hidden");
+        }
+      });
+    }
+
+    // 정보 수정 모달 열기
+    function openEditModal(type) {
+      currentEditType = type;
+      const modal = document.getElementById("editModal");
+      const titleEl = document.getElementById("editModalTitle");
+      const secWrap = document.getElementById("editSecondaryWrap");
+      const secInput = document.getElementById("editSecondaryInput");
+      const priLabel = document.getElementById("editPrimaryLabel");
+      const priInput = document.getElementById("editPrimaryInput");
+
+      if (type === "address") {
+        titleEl.textContent = "배달주소 수정";
+        secWrap.classList.remove("hidden");
+        secInput.value = document.getElementById("addressTitleText").textContent;
+        priLabel.textContent = "상세 주소";
+        priInput.value = document.getElementById("addressDetailText").textContent;
+      } else if (type === "rider") {
+        titleEl.textContent = "라이더 요청사항 수정";
+        secWrap.classList.add("hidden");
+        priLabel.textContent = "요청사항 메시지";
+        priInput.value = document.getElementById("riderMemoText").textContent;
+      } else if (type === "phone") {
+        titleEl.textContent = "내 연락처 수정";
+        secWrap.classList.add("hidden");
+        priLabel.textContent = "휴대폰 번호";
+        priInput.value = document.getElementById("phoneText").textContent;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById("editModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveEditModal() {
+      const priVal = document.getElementById("editPrimaryInput").value.trim();
+      if (!priVal) {
+        showToast("내용을 입력해 주세요!");
+        return;
+      }
+
+      if (currentEditType === "address") {
+        const secVal = document.getElementById("editSecondaryInput").value.trim() || "우리집";
+        document.getElementById("addressTitleText").textContent = secVal;
+        document.getElementById("addressDetailText").textContent = priVal;
+      } else if (currentEditType === "rider") {
+        document.getElementById("riderMemoText").textContent = priVal;
+      } else if (currentEditType === "phone") {
+        document.getElementById("phoneText").textContent = priVal;
+      }
+
+      closeEditModal();
+      showToast("저장되었어요 ✓");
+    }
+
+    // '주문해조' 버튼 클릭 -> 누적 절약액 및 30만 원 목표 달성 트래커 업데이트
+    function handleFakeOrder() {
+      const menuTotal = UNIT_PRICE * quantity;
+      const kcalTotal = UNIT_KCAL * quantity;
+      const grandTotal = menuTotal + DELIVERY_TIP;
+
+      cumulativeSaved += grandTotal;
+      document.getElementById("cumulativeSavings").textContent = `${cumulativeSaved.toLocaleString()}원`;
+
+      // 트래커 및 화면 전체 금액 즉시 반영
+      updateAllCalculations();
+
+      const updatedRemaining = Math.max(0, MONTHLY_GOAL - cumulativeSaved);
+      const goalStatusText =
+        updatedRemaining === 0 ? "🎉 목표 달성 완료!" : `${updatedRemaining.toLocaleString()}원 남음`;
+
+      document.getElementById("modalPayBadge").textContent = `${selectedPayMethod} 기록 완료`;
+      document.getElementById("modalSavedMoney").textContent = `+ ${grandTotal.toLocaleString()}원`;
+      document.getElementById("modalSavedKcal").textContent = `- ${kcalTotal.toLocaleString()} kcal`;
+      document.getElementById("modalTotalCumulative").textContent = `${cumulativeSaved.toLocaleString()}원`;
+      document.getElementById("modalGoalStatus").textContent = goalStatusText;
+
+      const modal = document.getElementById("completeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCompleteModal() {
+      const modal = document.getElementById("completeModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastMessage");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2000);
+    }
+
+    // 초기 계산 실행
+    updateAllCalculations();
+  </script>
+</body>
+</html>
