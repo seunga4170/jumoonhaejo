@@ -1,0 +1,17 @@
+.login-page { padding-bottom: 32px; }
+.login-content { display: grid; gap: 20px; padding: 32px 20px 20px; }
+.login-content h1 { margin: 0; font-size: 26px; letter-spacing: -.7px; }
+.auth-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #F3F5F3; border-radius: 13px; }
+.auth-modes button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font-weight: 700; }
+.auth-modes [aria-pressed="true"] { background: white; color: var(--dark-green); box-shadow: 0 1px 4px #26332a1a; }
+#auth-fields { display: grid; gap: 15px; min-width: 0; margin: 0; padding: 0; border: 0; }
+#auth-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+#auth-form input, #auth-form select { width: 100%; min-width: 0; min-height: 46px; padding: 10px; border: 1px solid #CDD9CF; border-radius: 10px; background: #FAFCF9; color: var(--text); font: inherit; font-size: 16px; font-weight: 400; }
+#signup-profile { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+#signup-profile[hidden] { display: none; }
+#signup-profile legend { padding: 0 5px; color: var(--dark-green); font-size: 14px; font-weight: 700; }
+.signup-measures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#auth-submit { min-height: 46px; margin-top: 4px; border: 0; border-radius: 10px; background: var(--dark-green); color: white; font-weight: 750; }
+#auth-submit:disabled { opacity: .65; cursor: default; }
+#auth-status { min-height: 1.4em; margin: 0; color: var(--dark-green); font-size: 14px; line-height: 1.5; }
+#auth-status[data-error] { color: #A13B36; }

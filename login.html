@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 | 주문해조</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="login.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="auth-client.js" defer></script>
+  <script src="login.js" defer></script>
+</head>
+<body>
+  <div class="app login-page">
+    <main class="login-content">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">🥗</span><span>주문해조</span></div>
+      <h1 id="auth-title">로그인</h1>
+      <div class="auth-modes" aria-label="로그인 또는 회원가입">
+        <button type="button" data-mode="login" aria-pressed="true">로그인</button>
+        <button type="button" data-mode="signup" aria-pressed="false">회원가입</button>
+      </div>
+      <form id="auth-form" method="post">
+        <fieldset id="auth-fields" disabled>
+          <label>이메일
+            <input name="email" type="email" autocomplete="username" required>
+          </label>
+          <label>비밀번호
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <fieldset id="signup-profile" hidden disabled>
+            <legend>내 정보</legend>
+            <label>닉네임
+              <input name="nickname" maxlength="24" autocomplete="nickname" required>
+            </label>
+            <div class="signup-measures">
+              <label>키 (cm)
+                <input name="height" type="number" min="100" max="250" step="0.1" inputmode="decimal" required>
+              </label>
+              <label>체중 (kg)
+                <input name="weight" type="number" min="30" max="350" step="0.1" inputmode="decimal" required>
+              </label>
+            </div>
+            <label>성별
+              <select name="sex" required>
+                <option value="">선택해 주세요</option>
+                <option value="female">여성</option>
+                <option value="male">남성</option>
+              </select>
+            </label>
+          </fieldset>
+          <button id="auth-submit" type="submit">로그인</button>
+        </fieldset>
+      </form>
+      <p id="auth-status" role="status"></p>
+      <noscript>로그인하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+    </main>
+  </div>
+</body>
+</html>
